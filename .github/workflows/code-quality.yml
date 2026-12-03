@@ -1,0 +1,30 @@
+name: Frontend Code Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install dependencies
+        id: install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: ESLint
+        if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
+        run: npm run lint
