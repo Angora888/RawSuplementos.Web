@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AbonoModal from "../components/ventas/AbonoModal";
 import AnularVentaModal from "../components/ventas/AnularVentaModal";
@@ -21,6 +21,7 @@ function VentaDetalle() {
   const [venta, setVenta] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const guardandoRef = useRef(false);
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [mostrarAbono, setMostrarAbono] = useState(false);
@@ -54,6 +55,7 @@ function VentaDetalle() {
 
   const registrarAbono = async (event) => {
     event.preventDefault();
+    if (guardandoRef.current) return;
     const monto = Number(abono.monto);
 
     if (!monto || monto <= 0) {
@@ -66,6 +68,7 @@ function VentaDetalle() {
       return;
     }
 
+    guardandoRef.current = true;
     try {
       setGuardando(true);
       setError("");
@@ -86,13 +89,16 @@ function VentaDetalle() {
       console.error(err);
       setError(getApiErrorMessage(err, "No fue posible registrar el abono."));
     } finally {
+      guardandoRef.current = false;
       setGuardando(false);
     }
   };
 
   const anularVenta = async (event) => {
     event.preventDefault();
+    if (guardandoRef.current) return;
 
+    guardandoRef.current = true;
     try {
       setGuardando(true);
       setError("");
@@ -110,6 +116,7 @@ function VentaDetalle() {
       console.error(err);
       setError(getApiErrorMessage(err, "No fue posible anular la venta."));
     } finally {
+      guardandoRef.current = false;
       setGuardando(false);
     }
   };
