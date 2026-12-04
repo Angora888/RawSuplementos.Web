@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getApiErrorMessage } from "../utils/formatters";
@@ -28,6 +28,7 @@ function NuevaVenta() {
 
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const guardandoRef = useRef(false);
 
   const [error, setError] = useState("");
 
@@ -234,6 +235,7 @@ function NuevaVenta() {
     pagoInicialNumero < total;
 
   const guardarVenta = async () => {
+    if (guardandoRef.current) return;
     if (!clienteId) {
       setError(
         "Debe seleccionar un cliente."
@@ -286,6 +288,7 @@ function NuevaVenta() {
       return;
     }
 
+    guardandoRef.current = true;
     try {
       setGuardando(true);
       setError("");
@@ -341,6 +344,7 @@ function NuevaVenta() {
 
       setError(getApiErrorMessage(error, "No fue posible registrar la venta."));
     } finally {
+      guardandoRef.current = false;
       setGuardando(false);
     }
   };
